@@ -28,6 +28,7 @@ canvas{width:min(96vw,108vh);aspect-ratio:3/2;border-radius:10px}
 #son{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.8rem;padding:10px 14px}
 @media(max-width:700px){.col{width:26vw}.g{left:4px}.d{right:4px}.piste>*{margin-bottom:14px}main{padding:0 28vw}h1{font-size:1.6rem}}
 @media(prefers-reduced-motion:reduce){.piste{animation:none}}
+@media(pointer:coarse),(max-width:700px){.fond::before{display:none}.piste{will-change:transform}}
 </style></head><body>
 <div class="fond"></div><div class="fond"></div>
 <div class="col g"><div class="piste"></div></div>
@@ -48,19 +49,22 @@ const melange=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1])
 
 // Colonnes : liste doublée pour une boucle sans coupure
 const tous=melange(medias);
+// ne lit que les videos visibles a l'ecran
+const voir=new IntersectionObserver(es=>es.forEach(v=>v.isIntersecting?v.target.play().catch(()=>{}):v.target.pause()));
+const decor=v=>document.querySelectorAll('.col,.fond').forEach(e=>e.style.display=v);
 document.querySelectorAll('.piste').forEach((p,c)=>{
   let l=tous.filter((_,i)=>i%2===c); if(!l.length)l=tous;
   if(!l.length)return;
   l=l.slice(0,16); while(l.length<5)l=l.concat(l);
   // tailles et décalages variés : [largeur max %, marge gauche %]
   const formes=[[80,6],[100,0],[74,16],[94,3]];
-  while(l.length%formes.length)l=l.concat(l);
+  
   [...l,...l].forEach((src,i)=>{
     const e=document.createElement(estVideo(src)?'video':'img');
-    if(e.tagName==='VIDEO')Object.assign(e,{muted:true,autoplay:true,loop:true,playsInline:true});
+    if(e.tagName==='VIDEO')Object.assign(e,{muted:true,loop:true,playsInline:true,preload:'none',poster:src.replace('media/','media/posters/')+'.jpg'});
     const [w,m]=formes[(i%l.length+c)%formes.length];
     Object.assign(e.style,{maxWidth:w+'%',marginLeft:m+'%'});
-    e.src=src; p.appendChild(e);
+    e.src=src; p.appendChild(e); if(e.tagName==='VIDEO')voir.observe(e); else e.decoding='async';
   });
   p.style.animationDuration=l.length*6+'s';
 });
@@ -135,8 +139,8 @@ function appuie(){
 const lache=()=>pedale=false;
 let vu='';
 setInterval(()=>{if(etat!==vu){vu=etat;fin=performance.now()}},50);
-$('#go').onclick=()=>{$('#jeu').style.display='flex';$('#go').blur();pedale=false;reset();cancelAnimationFrame(raf);avant=performance.now();raf=requestAnimationFrame(boucle)};
-$('#retour').onclick=()=>{$('#jeu').style.display='none';cancelAnimationFrame(raf);etat='stop';pedale=false};
+$('#go').onclick=()=>{decor('none');$('#jeu').style.display='flex';$('#go').blur();pedale=false;reset();cancelAnimationFrame(raf);avant=performance.now();raf=requestAnimationFrame(boucle)};
+$('#retour').onclick=()=>{decor('');$('#jeu').style.display='none';cancelAnimationFrame(raf);etat='stop';pedale=false};
 cv.onpointerdown=e=>{e.preventDefault();appuie()};
 addEventListener('pointerup',lache);addEventListener('pointercancel',lache);addEventListener('blur',lache);
 addEventListener('keydown',e=>{if(e.code==='Space'&&etat!=='stop'){e.preventDefault();if(!e.repeat)appuie()}});
