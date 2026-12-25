@@ -31,6 +31,8 @@ canvas{width:min(96vw,108vh);aspect-ratio:3/2;border-radius:10px}
 @media(pointer:coarse),(max-width:700px){.fond::before{display:none}.piste{will-change:transform}}
 #note{margin-top:-24px;font-size:.9rem;text-shadow:0 2px 4px #000}
 #joy{position:fixed;inset:0;z-index:5;background:#24262b;display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:16px;text-align:center}
+#joy h2{font:clamp(1.1rem,3vw,2rem)/1.3 Bungee,sans-serif;max-width:800px}
+#joy img{max-height:45vh;object-fit:contain}
 #joy a{color:#ffcc00;display:flex;flex-direction:column;align-items:center;gap:14px}
 #joy img{width:min(92vw,496px);height:auto;border-radius:10px}
 </style></head><body>
@@ -39,6 +41,7 @@ canvas{width:min(96vw,108vh);aspect-ratio:3/2;border-radius:10px}
 <div class="col d"><div class="piste"></div></div>
 <main><h1>JOYEUX ANIF ETHAN</h1><button id="go">cette fois ci lache la pedale</button><p id="note">(j'ai fait avec ce que j'avais frr)</p></main>
 <section id="joy">
+  <h2>voila ta gagner ta place joyeux aniversaire (ce soir cest disco et bruno mars)</h2>
   <a href="https://joyclublille.fr" target="_blank" rel="noopener"><img src="joyclub.png" alt="Joy Club" onerror="this.remove()">https://joyclublille.fr</a>
   <button id="fermer">Retour aux photos</button>
 </section>
